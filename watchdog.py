@@ -69,6 +69,8 @@ def main():
     s = bridge.NyriaSender(rehearsal=False)
     pos = s.positions()
     print(f'{now:%m-%d %H:%M} 美东，Nyria 持仓：{ {k: v["qty"] for k, v in pos.items()} or "无"}')
+    px = last_price('TQQQ')
+    print(f'行情自检：TQQQ ' + (f'{px:.2f}' if px else '取不到（止损检查会失效，只剩收盘前兜底）'))
     for sym, why in decide(now, pos, last_price, s.exit_working):
         if dry:
             print(f'[演示] 会平仓 {sym}：{why}'); continue
