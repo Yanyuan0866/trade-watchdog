@@ -1,0 +1,20 @@
+name: trade-watchdog
+# 美东 9:30–16:10 每 5 分钟检查一次（UTC 13–21 点覆盖夏令时和冬令时，时段由脚本自己判断）。
+# GitHub 的定时任务可能晚几分钟，这是兜底，不是主止损。
+on:
+  schedule:
+    - cron: '*/5 13-21 * * 1-5'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest test_watchdog
+      - run: python watchdog.py
+        env:
+          NYRIA_LIVE_WEBHOOK_URL: ${{ secrets.NYRIA_LIVE_WEBHOOK_URL }}
